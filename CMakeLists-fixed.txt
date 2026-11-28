@@ -3,15 +3,23 @@ project(Snake2D LANGUAGES C)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
-set(CMAKE_C_EXTENSIONS OFF)
+
+# raylib's Web platform uses Emscripten EM_ASM macros, which require GNU C
+# extensions (-std=gnu11), not strict ISO C mode (-std=c11).
+# Keep strict ISO C mode for the normal desktop build.
+if(EMSCRIPTEN)
+    set(CMAKE_C_EXTENSIONS ON)
+else()
+    set(CMAKE_C_EXTENSIONS OFF)
+endif()
 
 if(POLICY CMP0135)
     cmake_policy(SET CMP0135 NEW)
 endif()
 
 # raylib 6.2 selects PLATFORM=Web automatically under Emscripten.
-# This game does not use raylib audio APIs, so omit raudio/miniaudio in Web builds.
-# This avoids compiling an unused audio backend in the browser target.
+# The game does not use raylib audio APIs, so omit the unused audio module
+# from the Web build. Desktop builds keep the normal raylib configuration.
 if(EMSCRIPTEN)
     set(PLATFORM Web CACHE STRING "raylib target platform" FORCE)
     set(CUSTOMIZE_BUILD ON CACHE BOOL "Enable raylib module customization" FORCE)
@@ -23,6 +31,7 @@ include(FetchContent)
 set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(BUILD_GAMES OFF CACHE BOOL "" FORCE)
 set(BUILD_TESTING OFF CACHE BOOL "" FORCE)
+
 FetchContent_Declare(raylib
     URL "https://github.com/raysan5/raylib/archive/refs/tags/6.2.tar.gz"
 )
