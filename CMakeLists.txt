@@ -10,9 +10,13 @@ if(POLICY CMP0135)
 endif()
 
 # raylib 6.2 selects PLATFORM=Web automatically under Emscripten.
-# Set it explicitly here so the intended platform is clear and deterministic.
+# This game does not use raylib audio APIs, so omit raudio/miniaudio in Web builds.
+# This avoids compiling an unused audio backend in the browser target.
 if(EMSCRIPTEN)
     set(PLATFORM Web CACHE STRING "raylib target platform" FORCE)
+    set(CUSTOMIZE_BUILD ON CACHE BOOL "Enable raylib module customization" FORCE)
+    set(SUPPORT_MODULE_RAUDIO OFF CACHE BOOL "Disable unused raylib audio module for Web" FORCE)
+    set(USE_AUDIO OFF CACHE BOOL "Disable unused raylib audio backend for Web" FORCE)
 endif()
 
 include(FetchContent)
