@@ -4,9 +4,7 @@ project(Snake2D LANGUAGES C)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 
-# raylib's Web platform uses Emscripten EM_ASM macros, which require GNU C
-# extensions (-std=gnu11), not strict ISO C mode (-std=c11).
-# Keep strict ISO C mode for the normal desktop build.
+# raylib Web uses Emscripten EM_ASM macros, which require GNU C extensions.
 if(EMSCRIPTEN)
     set(CMAKE_C_EXTENSIONS ON)
 else()
@@ -17,9 +15,6 @@ if(POLICY CMP0135)
     cmake_policy(SET CMP0135 NEW)
 endif()
 
-# raylib 6.2 selects PLATFORM=Web automatically under Emscripten.
-# The game does not use raylib audio APIs, so omit the unused audio module
-# from the Web build. Desktop builds keep the normal raylib configuration.
 if(EMSCRIPTEN)
     set(PLATFORM Web CACHE STRING "raylib target platform" FORCE)
     set(CUSTOMIZE_BUILD ON CACHE BOOL "Enable raylib module customization" FORCE)
@@ -56,8 +51,10 @@ else()
 endif()
 
 if(EMSCRIPTEN)
-    # Produce build-web/site/index.html plus index.js and index.wasm.
-    # GitHub Actions publishes this directory to GitHub Pages.
+    # Custom HTML shell: remove Emscripten's default logo, controls and console.
+    set(WEB_SHELL "${CMAKE_CURRENT_SOURCE_DIR}/web/shell.html")
+    set_property(TARGET Snake2D APPEND PROPERTY LINK_DEPENDS "${WEB_SHELL}")
+
     set_target_properties(Snake2D PROPERTIES
         OUTPUT_NAME "index"
         SUFFIX ".html"
@@ -65,6 +62,8 @@ if(EMSCRIPTEN)
     )
 
     target_link_options(Snake2D PRIVATE
+        "--shell-file"
+        "${WEB_SHELL}"
         "-sALLOW_MEMORY_GROWTH=1"
         "-sASSERTIONS=1"
         "-sENVIRONMENT=web"
