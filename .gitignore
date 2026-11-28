@@ -1,0 +1,16 @@
+# Build files
+/build/
+/out/
+/.vs/
+/CMakeFiles/
+/CMakeCache.txt
+*.obj
+*.o
+*.exe
+*.pdb
+
+# Local score file
+snake_scores.txt
+/build-web/
+/site/
+/.emscripten_cache/
